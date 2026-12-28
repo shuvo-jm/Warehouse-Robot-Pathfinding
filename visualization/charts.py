@@ -1,10 +1,50 @@
 """Performance Comparison Charts for Warehouse Robot Pathfinding."""
 
+import csv
 import os
 from typing import Dict, List
+
 import matplotlib.pyplot as plt
 
 from evaluation.metrics import ExperimentMetrics
+
+
+def load_metrics_from_csv(csv_path: str) -> List[ExperimentMetrics]:
+    """Loads experiment metrics from a benchmark CSV file."""
+
+    if not os.path.exists(csv_path):
+        raise FileNotFoundError(f"Benchmark results not found: {csv_path}")
+
+    metrics_list = []
+
+    with open(csv_path, "r", newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+
+        for row in reader:
+            metrics_list.append(
+                ExperimentMetrics(
+                    scenario_id=row["scenario_id"],
+                    seed=int(row["seed"]),
+                    robot_count=int(row["robot_count"]),
+                    algorithm=row["algorithm"],
+                    travel_distance=int(row["travel_distance"]) if row["travel_distance"] else None,
+                    waiting_steps=int(row["waiting_steps"]) if row["waiting_steps"] else None,
+                    explored_nodes=int(row["explored_nodes"]),
+                    planning_time_ms=float(row["planning_time_ms"]),
+                    vertex_collisions=int(row["vertex_collisions"]) if row["vertex_collisions"] else None,
+                    swap_collisions=int(row["swap_collisions"]) if row["swap_collisions"] else None,
+                    task_completion_time=int(row["task_completion_time"]) if row["task_completion_time"] else None,
+                    success=row["success"].strip().lower() == "true",
+                    failure_reason=row.get("failure_reason") or None,
+                    pickup_service_steps=int(row.get("pickup_service_steps") or 0),
+                    unloading_service_steps=int(row.get("unloading_service_steps") or 0),
+                )
+            )
+
+    if not metrics_list:
+        raise ValueError("The benchmark CSV contains no experiment results.")
+
+    return metrics_list
 
 
 def plot_metric_comparison(
@@ -12,26 +52,29 @@ def plot_metric_comparison(
     output_dir: str = "results",
     show: bool = False,
 ) -> List[str]:
-    """Generates and saves comparison bar charts grouped by algorithm."""
+    """Generates comparison charts from experiment metrics."""
+
     if not metrics_list:
         print("No metrics data available to plot.")
         return []
 
     os.makedirs(output_dir, exist_ok=True)
-    saved_files: List[str] = []
-
-    # Group metrics by algorithm
+    saved_files = []
     grouped: Dict[str, List[ExperimentMetrics]] = {}
-    for m in metrics_list:
-        grouped.setdefault(m.algorithm, []).append(m)
+
+    for metric in metrics_list:
+        grouped.setdefault(metric.algorithm, []).append(metric)
 
     algorithms = list(grouped.keys())
 
-    def avg(items: List[ExperimentMetrics], attr: str) -> float:
-        vals = [getattr(x, attr) for x in items if getattr(x, attr) is not None]
-        return sum(vals) / len(vals) if vals else 0.0
+    def avg(items, attr):
+        values = [
+            getattr(item, attr)
+            for item in items
+            if getattr(item, attr) is not None
+        ]
+        return sum(values) / len(values) if values else 0.0
 
-    # Define charts matching ExperimentMetrics fields
     chart_specs = [
         ("travel_distance", "Average Travel Distance", "Steps"),
         ("waiting_steps", "Average Waiting Steps", "Steps"),
@@ -41,23 +84,23 @@ def plot_metric_comparison(
     ]
 
     for attr, title, ylabel in chart_specs:
-        values = [avg(grouped[algo], attr) for algo in algorithms]
+        values = [avg(grouped[algorithm], attr) for algorithm in algorithms]
 
         fig, ax = plt.subplots(figsize=(7, 4.5))
-        bars = ax.bar(algorithms, values, color=["#2E86AB", "#F6AE2D", "#55A630"][: len(algorithms)])
-        ax.set_title(title, fontsize=13, fontweight="bold")
+        bars = ax.bar(algorithms, values)
+
+        ax.set_title(title)
         ax.set_ylabel(ylabel)
         ax.set_xlabel("Algorithm")
         ax.grid(axis="y", linestyle="--", alpha=0.5)
 
-        for bar, val in zip(bars, values):
+        for bar, value in zip(bars, values):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
                 bar.get_height(),
-                f"{val:.1f}",
+                f"{value:.2f}",
                 ha="center",
                 va="bottom",
-                fontsize=9,
             )
 
         plt.tight_layout()
@@ -67,20 +110,37 @@ def plot_metric_comparison(
 
         if show:
             plt.show()
+
         plt.close(fig)
 
-    # Collision comparison (Vertex vs Swap)
-    vertex_vals = [avg(grouped[algo], "vertex_collisions") for algo in algorithms]
-    swap_vals = [avg(grouped[algo], "swap_collisions") for algo in algorithms]
+    vertex_values = [
+        avg(grouped[algorithm], "vertex_collisions")
+        for algorithm in algorithms
+    ]
+    swap_values = [
+        avg(grouped[algorithm], "swap_collisions")
+        for algorithm in algorithms
+    ]
 
     x = list(range(len(algorithms)))
     width = 0.35
 
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    b1 = ax.bar([i - width / 2 for i in x], vertex_vals, width, label="Vertex Collisions", color="#E63946")
-    b2 = ax.bar([i + width / 2 for i in x], swap_vals, width, label="Swap Collisions", color="#F4A261")
 
-    ax.set_title("Average Collisions by Algorithm", fontsize=13, fontweight="bold")
+    bars1 = ax.bar(
+        [i - width / 2 for i in x],
+        vertex_values,
+        width,
+        label="Vertex Collisions",
+    )
+    bars2 = ax.bar(
+        [i + width / 2 for i in x],
+        swap_values,
+        width,
+        label="Swap Collisions",
+    )
+
+    ax.set_title("Average Collisions by Algorithm")
     ax.set_ylabel("Collisions")
     ax.set_xlabel("Algorithm")
     ax.set_xticks(x)
@@ -88,77 +148,24 @@ def plot_metric_comparison(
     ax.legend()
     ax.grid(axis="y", linestyle="--", alpha=0.5)
 
-    for bar in list(b1) + list(b2):
-        val = bar.get_height()
+    for bar in list(bars1) + list(bars2):
+        value = bar.get_height()
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            val,
-            f"{val:.1f}",
+            value,
+            f"{value:.2f}",
             ha="center",
             va="bottom",
-            fontsize=8,
         )
 
     plt.tight_layout()
-    col_path = os.path.join(output_dir, "collisions_comparison.png")
-    fig.savefig(col_path, dpi=150)
-    saved_files.append(col_path)
+    collision_path = os.path.join(output_dir, "collisions_comparison.png")
+    fig.savefig(collision_path, dpi=150)
+    saved_files.append(collision_path)
 
     if show:
         plt.show()
+
     plt.close(fig)
 
     return saved_files
-
-
-if __name__ == "__main__":
-    # Sample dummy data for standalone testing
-    sample_data = [
-        ExperimentMetrics(
-            scenario_id="warehouse_small",
-            seed=42,
-            robot_count=4,
-            algorithm="A*",
-            travel_distance=42,
-            waiting_steps=4,
-            explored_nodes=120,
-            planning_time_ms=14.5,
-            vertex_collisions=1,
-            swap_collisions=0,
-            task_completion_time=18,
-            success=True,
-        ),
-        ExperimentMetrics(
-            scenario_id="warehouse_small",
-            seed=42,
-            robot_count=4,
-            algorithm="Dijkstra",
-            travel_distance=42,
-            waiting_steps=5,
-            explored_nodes=310,
-            planning_time_ms=28.2,
-            vertex_collisions=2,
-            swap_collisions=1,
-            task_completion_time=20,
-            success=True,
-        ),
-        ExperimentMetrics(
-            scenario_id="warehouse_small",
-            seed=42,
-            robot_count=4,
-            algorithm="Cooperative A*",
-            travel_distance=45,
-            waiting_steps=6,
-            explored_nodes=165,
-            planning_time_ms=19.8,
-            vertex_collisions=0,
-            swap_collisions=0,
-            task_completion_time=19,
-            success=True,
-        ),
-    ]
-
-    files = plot_metric_comparison(sample_data, output_dir="results", show=False)
-    print("Generated charts:")
-    for f in files:
-        print(" -", f)
