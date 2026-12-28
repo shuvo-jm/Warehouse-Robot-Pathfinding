@@ -220,9 +220,72 @@ The project is developed using the following technologies and tools:
 - **VS Code:** Development environment.
 - **Pytest:** Automated testing framework.
 
-Additional libraries and dependencies will be documented in `requirements.txt` as they are selected for implementation.
 
-## 10. Testing Strategy
+## 10. Installation and Execution
+
+### Prerequisites
+
+- Python 3.10 or later
+- Git
+
+### Setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/shuvo-jm/Warehouse-Robot-Pathfinding.git
+cd Warehouse-Robot-Pathfinding
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Running the Project
+
+Display available commands:
+
+```bash
+python main.py --help
+```
+
+Launch the interactive interface:
+
+```bash
+python main.py --ui
+```
+
+Run a small benchmark:
+
+```bash
+python main.py --quick-benchmark
+```
+
+Run the complete performance benchmark:
+
+```bash
+python main.py --benchmark
+```
+
+The complete benchmark evaluates 480 experiment configurations by default.
+
+### Running Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+
+## 11. Testing Strategy
 
 Testing is an important part of the development process.
 
@@ -241,7 +304,7 @@ Testing areas include:
 
 Unit tests will be used to validate individual components, while integration tests will verify that different modules work together correctly.
 
-## 11. Team Collaboration and Responsibilities
+## 12. Team Collaboration and Responsibilities
 
 The project is developed collaboratively by a five-member team.
 
@@ -269,7 +332,7 @@ The team follows a branch-based development workflow:
 
 This approach helps maintain organized development and makes individual contributions traceable.
 
-## 12. Expected Outcomes
+## 13. Expected Outcomes
 
 The expected outcomes of this project include:
 
@@ -284,7 +347,7 @@ The expected outcomes of this project include:
 
 Actual results and conclusions will be documented after implementation and experimentation.
 
-## 13. Limitations
+## 14. Limitations
 
 The simulation represents a simplified warehouse environment. Real-world warehouse operations may involve additional constraints, including:
 
@@ -296,7 +359,7 @@ The simulation represents a simplified warehouse environment. Real-world warehou
 
 These aspects may be considered in future extensions of the project.
 
-## 14. Future Work
+## 15. Future Work
 
 Potential future improvements include:
 
@@ -308,7 +371,7 @@ Potential future improvements include:
 - Improving simulation visualization.
 - Exploring integration with real robotic platforms.
 
-## 15. Project Status
+## 16. Project Status
 
 **Current Stage:** Initial Repository Setup
 
@@ -316,7 +379,7 @@ The repository structure and project documentation are being prepared before ind
 
 Implementation details, experimental results, and final analysis will be updated as the project progresses.
 
-## 16. Conclusion
+## 17. Conclusion
 
 The Warehouse Robot Pathfinding and Multi-Agent Simulation project explores the challenges of coordinating autonomous robots in a shared warehouse environment.
 

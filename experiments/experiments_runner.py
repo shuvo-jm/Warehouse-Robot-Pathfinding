@@ -56,7 +56,7 @@ CSV_FIELDNAMES = [
 class ExperimentRunner:
     """Orchestrates multi-agent path planning benchmarks across seeds and algorithms."""
 
-    def _init_(
+    def __init__(
         self,
         output_csv_path: str = "results/experiment_results_v2.csv",
         warehouse_map: Optional[WarehouseMap] = None,

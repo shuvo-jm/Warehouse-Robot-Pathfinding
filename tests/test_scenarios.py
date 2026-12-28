@@ -143,5 +143,5 @@ class TestTaskGenerator(unittest.TestCase):
         self.assertEqual(len(scenario.tasks), 5)
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     unittest.main()

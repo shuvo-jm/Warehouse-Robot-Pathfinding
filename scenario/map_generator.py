@@ -13,7 +13,7 @@ import config
 class WarehouseMap:
     """Represents the 2D warehouse floor, aisles, and shelf obstacles."""
 
-    def _init_(self, width: int = config.GRID_WIDTH, height: int = config.GRID_HEIGHT):
+    def __init__(self, width: int = config.GRID_WIDTH, height: int = config.GRID_HEIGHT):
         self.width = width
         self.height = height
         self.obstacles: Set[Tuple[int, int]] = set()

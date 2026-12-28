@@ -208,7 +208,7 @@ def generate_robot_tasks(
 class TaskGenerator:
     """Generates reproducible multi-robot scenarios using pseudo-random seeds."""
 
-    def _init_(self, warehouse_map: WarehouseMap):
+    def __init__(self, warehouse_map: WarehouseMap):
         self.map = warehouse_map
 
     def generate_scenario(self, seed: int, robot_count: int) -> Scenario:

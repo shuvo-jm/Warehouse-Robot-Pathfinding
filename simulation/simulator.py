@@ -86,7 +86,7 @@ class SimulationResult:
 class WarehouseSimulator:
     """Simulates simultaneous execution of multiple robot trajectories."""
 
-    def _init_(self):
+    def __init__(self):
         pass
 
     def simulate_paths(
